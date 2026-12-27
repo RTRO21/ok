@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lotería photo tabla</title>
-<meta name="claude:search" content="A prototype photo game based on Mexican Lotería. Tap a space on a 4 by 4 tabla, add a photo, optionally erase a plain background, and fill all 16 spaces to win.">
+<meta name="claude:search" content="A prototype photo game based on Mexican Lotería. Tap a space on a 3 by 3 tabla, add a photo, optionally erase a plain background, and fill all 9 spaces to win.">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#0f7c78;--ink:#fff;--card:#fff8e1;--text:#26201c;--pink:#d6246e;--sun:#ffc52e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -12,7 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:500 15px "Barlow Condensed",system-ui,sans-serif;text-align:center}
 main{max-width:460px;margin:auto;padding:16px 10px}
 h1{font:400 34px Rye,serif;color:var(--sun);margin:0}
-#board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--pink);padding:7px;border-radius:6px}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--pink);padding:7px;border-radius:6px}
 button{font:800 14px "Barlow Condensed",system-ui,sans-serif;cursor:pointer;border:0;border-radius:5px;padding:10px 14px;background:var(--sun);color:#26201c}
 button:focus-visible{outline:3px solid #fff}
 .slot{aspect-ratio:2/3;background:var(--card);color:var(--text);padding:3px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;border:2px solid var(--text);font-size:11px;line-height:1.1}
@@ -27,9 +27,9 @@ main{max-width:520px;margin:auto;height:100%;padding:4px;display:flex;flex-direc
 header{display:none!important;align-items:center;justify-content:space-between;gap:4px}
 header button{padding:5px 10px}
 #status{margin:0;font-weight:800;font-size:13px}
-#board{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;padding:2px;touch-action:none}
+#board{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;padding:2px;touch-action:none}
 #stack{flex:1;min-height:0;position:relative;overflow:hidden}
-#board,#under{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;padding:2px;background:var(--pink);border-radius:6px}
+#board,#under{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;padding:2px;background:var(--pink);border-radius:6px}
 #under{visibility:hidden}
 .slot{aspect-ratio:auto;position:relative;padding:1px;min-height:0;border-width:1px;overflow:hidden}
 .slot img{object-fit:cover}
@@ -92,7 +92,7 @@ dialog#dlg{border:4px solid var(--pink);border-radius:4px}
 #label{left:0;right:0;bottom:-46px;padding:0;background:none;font-size:22px;line-height:42px;white-space:nowrap}
 #bar{left:20px;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));align-items:end}
 #home{display:block;position:relative;padding:0;min-height:0;overflow:hidden;background:none}
-#mini{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:4px;padding:6px;background:var(--blue);border:3px solid var(--sun);border-radius:4px}
+#mini{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;padding:6px;background:var(--blue);border:3px solid var(--sun);border-radius:4px}
 #bean,#bean:active{width:92px;height:92px;padding:6px;background:var(--card)}
 #bean svg{rotate:0deg}
 #art{z-index:1;position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:var(--card);opacity:0;pointer-events:none}
@@ -101,6 +101,18 @@ dialog#dlg{border:4px solid var(--pink);border-radius:4px}
 #frame{width:min(calc(100vw - 24px),480px);aspect-ratio:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
 #bean,#bean:active{background:none;border:0;box-shadow:none;padding:0;width:96px;height:92px}
 #bean svg{filter:drop-shadow(0 4px 6px #0009)}
+.slot span{font-size:min(3.5vw,16px);height:20px;line-height:20px}
+.slot::after{inset:3px 3px 23px}
+.slot i{font-size:min(14vw,9vh,70px)}
+#art i{font-size:min(36vw,20vh)}
+#cv{display:none;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;z-index:1;background:var(--card)}
+#rbar{display:none;position:absolute;z-index:3;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));grid-template-columns:1fr 1fr;gap:6px;color:#fff;text-shadow:0 1px 4px #000}
+#rbar label{grid-column:1/-1;display:flex;gap:8px;justify-content:center;align-items:center;min-height:36px}
+#rbar #retake{background:var(--card);color:var(--text);border:0;text-shadow:none}
+#rbar #save{background:var(--pink);color:#fff;text-shadow:none}
+.rv #rbar{display:grid}
+.rv #cv{display:block}
+.rv #bar{visibility:hidden}
 </style></head><body><main>
 <header><button id="prev" aria-label="Previous tabla">‹</button><button id="new">Reset</button><button id="next" aria-label="Next tabla">›</button></header>
 <p id="status" role="status"></p><div id="stack"><div id="under" inert aria-hidden="true"></div><div id="board"></div></div>
@@ -112,7 +124,7 @@ dialog#dlg{border:4px solid var(--pink);border-radius:4px}
 <dialog id="cam" aria-label="Camera"><video id="video" autoplay playsinline muted></video><div id="frame"><div id="art"></div><div id="num"></div><div id="label"></div><p id="msg"></p></div><div id="bar"><button id="home" aria-label="Back to tabla"><div id="mini" inert></div></button><button id="bean" aria-label="Take photo"><svg viewBox="0 0 80 56" aria-hidden="true"><g transform="rotate(-14 40 28)"><ellipse cx="40" cy="28" rx="36" ry="21" fill="#9a2f25" stroke="#3a0f0b" stroke-width="3"/><path d="M7 30c5 14 24 19 41 17 14-2 25-8 27-18-8 9-20 12-34 12S16 37 7 30Z" fill="#6c1a16"/><path d="M17 22c5-9 17-12 28-10-9 2-18 5-24 12-2 2-5 1-4-2Z" fill="#e0776a"/><ellipse cx="51" cy="15" rx="7" ry="3" fill="#fff" transform="rotate(12 51 15)"/><circle cx="62" cy="19" r="2" fill="#fff"/><ellipse cx="34" cy="37" rx="9" ry="2.6" fill="#f3d9a6" stroke="#3a0f0b"/></g></svg></button></div></dialog>
 </main><script>
 const names='El gallo,El diablito,La dama,El catrín,El paraguas,La sirena,La escalera,La botella,El barril,El árbol,El melón,El valiente,El gorrito,La muerte,La pera,La bandera,El bandolón,El violoncello,La garza,El pájaro,La mano,La bota,La luna,El cotorro,El borracho,El músico,El corazón,La sandía,El tambor,El camarón,Las jaras,El poeta,La araña,El soldado,La estrella,El cazo,El mundo,El apache,El nopal,El alacrán,La rosa,La calavera,La campana,El cantarito,El venado,El sol,La corona,La chalupa,El pino,El pescado,La palma,La maceta,El arpa,La rana'.split(','),icons='🐓 😈 👒 🎩 ☂️ 🧜‍♀️ 🪜 🍾 🛢️ 🌳 🍈 🗡️ 🧢 💀 🍐 🚩 🪕 🎻 🦩 🐦 ✋ 👢 🌙 🦜 🍺 🎺 ❤️ 🍉 🥁 🦐 🏹 📜 🕷️ 💂 ⭐ 🍲 🌎 🪶 🌵 🦂 🌹 ☠️ 🔔 🏺 🦌 ☀️ 👑 🛶 🌲 🐟 🌴 🪴 🎼 🐸'.split(' ');
-const $=id=>document.getElementById(id),KEY='loteria-v1',starts=[0,16,32,38];
+const $=id=>document.getElementById(id),KEY='loteria-v1',starts=[0,9,18,27,36,45];
 let state,current,img,page=0;
 try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state||!state.pics)state={pics:{}};
@@ -120,7 +132,7 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return tr
 function render(note){
  const ids=fill($('board'),page);$('under').style.visibility='hidden';
  const c=ids.filter(n=>state.pics[n]).length;
- const lines=[0,1,2,3].flatMap(i=>[[0,1,2,3].map(j=>i*4+j),[0,1,2,3].map(j=>j*4+i)]).concat([[0,5,10,15],[3,6,9,12]]);
+ const lines=[0,1,2].flatMap(i=>[[0,1,2].map(j=>i*3+j),[0,1,2].map(j=>j*3+i)]).concat([[0,4,8],[2,4,6]]);
  if(note)toast(note);
 }
 let stream=null,turn=0;
@@ -142,21 +154,24 @@ function enter(card){
  from($('bar'),{opacity:0,translate:'0 60px'},650,650);
 }
 async function openCam(n,name,card){
- current=[n,name];stopCam();const mine=turn;
+ current=[n,name];$('cam').classList.remove('rv');stopCam();const mine=turn;
  $('num').textContent=n;$('label').textContent=name;$('msg').textContent='Starting camera…';$('cam').showModal();miniTabla();enter(card);
  try{const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
   if(mine!==turn){m.getTracks().forEach(t=>t.stop());return}
   stream=m;$('video').srcObject=m;$('msg').textContent=''}
  catch(e){if(mine===turn)$('msg').textContent='Live camera isn’t available here. Tap the bean to use your phone’s camera.'}
 }
-function review(){$('cut').checked=false;$('name').textContent=current[1];draw();$('dlg').showModal()}
+function review(){const cam=$('cam');$('cut').checked=false;draw();cam.classList.add('rv');
+ if(!cam.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ $('cv').animate([{opacity:0,filter:'brightness(2.5)'},{opacity:1,filter:'none'}],{duration:600,easing:'ease-out'});
+ $('rbar').animate([{opacity:0,translate:'0 40px'},{}],{duration:500,delay:150,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'})}
 $('bean').onclick=()=>{const v=$('video');
  if(!stream){$('file').value='';$('file').click();return}
  if(!v.videoWidth)return;
  const f=$('frame'),r=f.getBoundingClientRect(),W=v.clientWidth,H=v.clientHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight);
  const sx=(r.left+f.clientLeft-(W-v.videoWidth*k)/2)/k,sy=(r.top+f.clientTop-(H-v.videoHeight*k)/2)/k,sw=f.clientWidth/k,sh=f.clientHeight/k;
  const c=document.createElement('canvas');c.width=sw;c.height=sh;c.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
- img=c;$('cam').close();stopCam();review()};
+ img=c;v.pause();review()};
 let leaving=false;
 $('home').onclick=async()=>{
  const cam=$('cam'),h=$('home'),m=$('mini');if(leaving)return;
@@ -174,12 +189,12 @@ $('home').onclick=async()=>{
 $('cam').oncancel=stopCam;
 let timer;
 function toast(t){$('status').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3500)}
-function cheer(n){const ids=[...Array(16)].map((_,i)=>starts[page]+i+1),k=ids.indexOf(n);if(k<0)return;
- const has=i=>state.pics[ids[i]],r=k>>2,c=k%4,l=[[0,1,2,3].map(j=>r*4+j),[0,1,2,3].map(j=>j*4+c),[0,5,10,15],[3,6,9,12]];
- if(ids.every(i=>state.pics[i]))toast('¡Lotería!');else if(l.some(x=>x.includes(k)&&x.every(has)))toast('¡Línea! Four in a row')}
-function peek(d){const u=$('under');fill(u,(page+d+4)%4);u.style.visibility='visible'}
+function cheer(n){const ids=[...Array(9)].map((_,i)=>starts[page]+i+1),k=ids.indexOf(n);if(k<0)return;
+ const has=i=>state.pics[ids[i]],r=k/3|0,c=k%3,l=[[0,1,2].map(j=>r*3+j),[0,1,2].map(j=>j*3+c),[0,4,8],[2,4,6]];
+ if(ids.every(i=>state.pics[i]))toast('¡Lotería!');else if(l.some(x=>x.includes(k)&&x.every(has)))toast('¡Línea! Three in a row')}
+function peek(d){const u=$('under');fill(u,(page+d+6)%6);u.style.visibility='visible'}
 function fill(el,pg){
- el.innerHTML='';const ids=[...Array(16)].map((_,i)=>starts[pg]+i+1);
+ el.innerHTML='';const ids=[...Array(9)].map((_,i)=>starts[pg]+i+1);
  ids.forEach(n=>{const b=document.createElement('button'),name=names[n-1],p=state.pics[n];b.className='slot';b.setAttribute('aria-label',name);
   b.innerHTML=`<b>${n}</b>${p?`<img src="${p}" alt="">`:`<i>${icons[n-1]}</i>`}<span>${name}</span>`;
   b.onclick=()=>openCam(n,name,b);el.append(b)});
@@ -201,7 +216,7 @@ function draw(){
  x.putImageData(d,0,0);
 }
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);
- i.onload=()=>{img=i;URL.revokeObjectURL(u);$('cam').close();stopCam();if($('dlg').open)$('dlg').close();review()};
+ i.onload=()=>{img=i;URL.revokeObjectURL(u);review()};
  i.onerror=()=>render('That file couldn’t be opened. Try a JPG or PNG photo.');i.src=u};
 $('cut').onchange=draw;
 $('save').onclick=()=>{const fresh=!state.pics[current[0]];state.pics[current[0]]=$('cv').toDataURL('image/webp',.8);$('dlg').close();render(persist()?'':'Photo added, but this browser couldn’t save it for later.');if(fresh)cheer(current[0])};
@@ -213,11 +228,11 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pose=x=>`translateX(${x}px) rotate(${x/40}deg) scale(${1-Math.min(Math.abs(x)/2500,.12)})`;
 async function go(d){
  const el=$('board');if(busy)return;
- if(calm||!el.animate){page=(page+d+4)%4;el.style.transform='';render();return}
+ if(calm||!el.animate){page=(page+d+6)%6;el.style.transform='';render();return}
  busy=true;peek(d);
  $('under').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
  const out=el.animate([{transform:pose(dx)},{transform:pose(-d*innerWidth*1.2)}],{duration:260,easing:'ease-in',fill:'forwards'});
- await out.finished;page=(page+d+4)%4;dx=0;el.style.transform='';render();out.cancel();
+ await out.finished;page=(page+d+6)%6;dx=0;el.style.transform='';render();out.cancel();
  busy=false;
 }
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
@@ -231,5 +246,22 @@ const release=e=>{if(sx===null)return;sx=null;if(!swiped)return;const flick=Math
 bd.onpointerup=bd.onpointercancel=release;
 bd.addEventListener('click',e=>{if(swiped){e.stopPropagation();swiped=false}},true);
 $('new').onclick=e=>{const b=e.target;if(!armed){armed=true;b.textContent='Erase all?';setTimeout(()=>{armed=false;b.textContent='Reset'},3000);return}armed=false;b.textContent='Reset';state={pics:{}};persist();render()};
+$('frame').append($('cv'));
+const rbar=document.createElement('div');rbar.id='rbar';rbar.append($('cut').parentElement,$('retake'),$('save'));$('cam').append(rbar);
+$('retake').onclick=()=>{$('cam').classList.remove('rv');if(stream)$('video').play();else openCam(...current)};
+let saving=false;
+$('save').onclick=async()=>{if(saving)return;saving=true;
+ const cam=$('cam'),f=$('frame'),n=current[0],fresh=!state.pics[n];
+ state.pics[n]=$('cv').toDataURL('image/webp',.8);const ok=persist();render();
+ const slot=[...$('board').children][n-starts[page]-1];
+ if(slot&&cam.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  cam.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  const a=slot.getBoundingClientRect(),r=f.getBoundingClientRect(),o={duration:800,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'};
+  const fade=(el,k,d=450)=>el.animate([{},k],{duration:d,fill:'forwards'});
+  fade($('rbar'),{opacity:0},200);fade($('video'),{opacity:0});fade(cam,{backgroundColor:'transparent'},700);
+  await f.animate([{transformOrigin:'0 0',boxShadow:'0 0 0 100vmax #0000'},{transformOrigin:'0 0',boxShadow:'0 0 0 100vmax #0000',transform:`translate(${a.left-r.left}px,${a.top-r.top}px) scale(${a.width/r.width},${a.height/r.height})`}],o).finished.catch(()=>{});
+ }
+ cam.close();stopCam();cam.classList.remove('rv');cam.getAnimations({subtree:true}).forEach(a=>a.cancel());saving=false;
+ if(!ok)toast('Photo added, but this browser couldn’t save it for later.');else if(fresh)cheer(n)};
 render();
 </script></body></html>
