@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lotería photo tabla</title>
+<meta name="claude:search" content="A prototype photo game based on Mexican Lotería. Tap a space on a 4 by 4 tabla, add a photo, optionally erase a plain background, and fill all 16 spaces to win.">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#0f7c78;--ink:#fff;--card:#fff8e1;--text:#26201c;--pink:#d6246e;--sun:#ffc52e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#083b3a;--card:#f1e6c6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#083b3a;--card:#f1e6c6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px "Barlow Condensed",system-ui,sans-serif;text-align:center}
+main{max-width:460px;margin:auto;padding:16px 10px}
+h1{font:400 34px Rye,serif;color:var(--sun);margin:0}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--pink);padding:7px;border-radius:6px}
+button{font:800 14px "Barlow Condensed",system-ui,sans-serif;cursor:pointer;border:0;border-radius:5px;padding:10px 14px;background:var(--sun);color:#26201c}
+button:focus-visible{outline:3px solid #fff}
+.slot{aspect-ratio:2/3;background:var(--card);color:var(--text);padding:3px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;border:2px solid var(--text);font-size:11px;line-height:1.1}
+.slot img{width:100%;flex:1;min-height:0;object-fit:contain;background:#8fd3e8}
+.slot b{align-self:flex-start}
+dialog{background:var(--card);color:var(--text);border:5px solid var(--pink);border-radius:8px;width:min(340px,92vw);text-align:center}
+canvas{width:100%;background:#8fd3e8}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+html,body{height:100%}
+body{overflow:hidden}
+main{max-width:520px;margin:auto;height:100%;padding:4px;display:flex;flex-direction:column;gap:4px}
+header{display:none!important;align-items:center;justify-content:space-between;gap:4px}
+header button{padding:5px 10px}
+#status{margin:0;font-weight:800;font-size:13px}
+#board{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;padding:2px;touch-action:none}
+#stack{flex:1;min-height:0;position:relative;overflow:hidden}
+#board,#under{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;padding:2px;background:var(--pink);border-radius:6px}
+#under{visibility:hidden}
+.slot{aspect-ratio:auto;position:relative;padding:1px;min-height:0;border-width:1px;overflow:hidden}
+.slot img{object-fit:cover}
+.slot i{flex:1;display:grid;place-items:center;font-style:normal;font-size:min(9vw,5vh,44px);filter:grayscale(1);opacity:.4}
+.slot b{position:absolute;top:1px;left:3px}
+.slot span{white-space:nowrap;overflow:hidden;font-size:min(2.8vw,11px)}
+#cam{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:12px;background:#111;color:#fff;flex-direction:column;align-items:center;justify-content:space-between}
+#cam[open]{display:flex}
+#num{font:400 40px Rye,serif;color:var(--sun)}
+#frame{position:relative;width:min(100%,54vh);aspect-ratio:3/4;border:10px solid var(--card);outline:2px solid var(--card);outline-offset:5px;border-radius:6px;z-index:1;box-shadow:0 0 0 100vmax #0005}
+#cam{overflow:hidden}
+#num,#bar{position:relative;z-index:2;text-shadow:0 2px 6px #000}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;margin:0}
+#bar{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#bean{grid-column:2;width:84px;height:66px;border-radius:50% 46% 52% 44%;transform:rotate(-18deg);background:radial-gradient(ellipse at 35% 30%,#c98a5e,#7a3f22 60%,#4a2312);border:3px solid #fff}
+#bean:active{transform:rotate(-18deg) scale(.88)}
+#home{justify-self:start;display:grid;grid-template-columns:repeat(4,8px);grid-auto-rows:11px;gap:2px;padding:5px;background:var(--pink)}
+#home i{background:var(--card)}
+/* tokens: space 4/8/12/16, radius 4, ink/paper/pink/cobalt/sun */
+:root,:root[data-theme=dark],:root:not([data-theme=light]){--bg:#1d1a2b;--card:#f6ecd2;--text:#1d1a2b;--pink:#d6246e;--sun:#f5b51b;--blue:#1f4e9c}
+main{padding:8px;max-width:520px}
+#board,#under{background:var(--blue);gap:4px;padding:6px;border-radius:4px;border:3px solid var(--sun)}
+.slot{border:0;border-radius:4px;padding:3px;box-shadow:0 2px 0 #0006;text-transform:uppercase;font-weight:700;letter-spacing:.02em}
+.slot::after{content:"";position:absolute;inset:3px 3px 17px;border:1.5px solid var(--text);pointer-events:none}
+.slot b{top:5px;left:7px;z-index:1;font:400 12px Rye,serif;background:var(--card);padding:0 3px}
+.slot span{height:14px;font-size:min(3.4vw,13px);line-height:14px}
+.slot img{margin-bottom:0}
+.slot:has(img)::before{content:"";position:absolute;right:6px;bottom:20px;width:17px;height:13px;border-radius:50% 46% 52% 44%;rotate:-24deg;background:radial-gradient(circle at 35% 30%,#c98a5e,#5c2c16 75%);box-shadow:0 2px 3px #0008;z-index:1}
+.slot:active{translate:0 2px;box-shadow:none}
+button{min-height:48px;border-radius:4px;font-size:18px}
+dialog#dlg{border:4px solid var(--pink);border-radius:4px}
+#dlg h2{font:400 26px Rye,serif;margin:0 0 8px}
+#dlg canvas{max-height:46vh;width:auto;max-width:100%}
+#dlg label{display:flex;gap:8px;align-items:center;justify-content:center;min-height:48px}
+#retake,#close{background:none;border:2px solid var(--text);color:var(--text)}
+#save{flex-basis:100%;background:var(--pink);color:#fff}
+#num{text-align:center;line-height:1}
+#num small{display:block;font:700 20px "Barlow Condensed",sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+#cam{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#status{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;width:max-content;max-width:90vw;padding:10px 18px;background:var(--sun);color:#1d1a2b;border-radius:4px;font:400 18px Rye,serif;box-shadow:0 6px 20px #0008;z-index:5;pointer-events:none}
+#status:empty{display:none}
+#board,#under{isolation:isolate}
+#under{z-index:0}
+#board{z-index:1}
+.slot{letter-spacing:0}
+.slot span{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-size:min(2.9vw,13px)}
+#frame{width:min(calc(100% - 16px),calc((100vh - 250px) * .75))}
+#cam{padding:0}
+#frame{position:absolute;inset:calc(11px + env(safe-area-inset-top)) 11px calc(11px + env(safe-area-inset-bottom));width:auto;aspect-ratio:auto;border:6px solid var(--blue);outline:3px solid var(--sun);outline-offset:0;border-radius:4px}
+#num{position:absolute;z-index:2;top:calc(23px + env(safe-area-inset-top));left:23px;min-width:48px;padding:6px 8px;background:var(--card);color:var(--text);border-radius:4px;font-size:28px;text-shadow:none}
+#label{position:absolute;z-index:2;left:17px;right:17px;bottom:calc(17px + env(safe-area-inset-bottom));padding:10px;background:var(--card);color:var(--text);font:400 26px Rye,serif;text-align:center;text-transform:uppercase}
+#bar{position:absolute;z-index:2;left:29px;right:29px;width:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
+#bean,#bean:active{width:82px;height:82px;padding:9px;border-radius:50%;background:var(--card);border:4px solid var(--sun);box-shadow:0 0 0 3px var(--text),0 6px 16px #0008;transform:none}
+#bean:active{scale:.9}
+#bean svg{display:block;width:100%;height:100%;rotate:-18deg}
+#frame{inset:auto;top:calc(14px + env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(calc(100vw - 48px),calc((100vh - 210px) * .6));aspect-ratio:3/5;border:solid var(--card);border-width:44px 12px 50px;outline:3px solid var(--sun);border-radius:6px}
+#frame::after{content:"";position:absolute;inset:0;border:2px solid var(--text);pointer-events:none}
+#num{top:-40px;left:0;bottom:auto;padding:0;min-width:0;background:none;color:var(--text);font:400 30px/36px Rye,serif;text-shadow:none}
+#label{left:0;right:0;bottom:-46px;padding:0;background:none;font-size:22px;line-height:42px;white-space:nowrap}
+#bar{left:20px;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));align-items:end}
+#home{display:block;position:relative;padding:0;min-height:0;overflow:hidden;background:none}
+#mini{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:4px;padding:6px;background:var(--blue);border:3px solid var(--sun);border-radius:4px}
+#bean,#bean:active{width:92px;height:92px;padding:6px;background:var(--card)}
+#bean svg{rotate:0deg}
+#art{z-index:1;position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:var(--card);opacity:0;pointer-events:none}
+#art i{font-style:normal;font-size:min(36vw,20vh);filter:grayscale(1);opacity:.4}
+#art img{position:absolute;width:100%;height:100%;object-fit:cover}
+#frame{width:min(calc(100vw - 24px),480px);aspect-ratio:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
+#bean,#bean:active{background:none;border:0;box-shadow:none;padding:0;width:96px;height:92px}
+#bean svg{filter:drop-shadow(0 4px 6px #0009)}
+</style></head><body><main>
+<header><button id="prev" aria-label="Previous tabla">‹</button><button id="new">Reset</button><button id="next" aria-label="Next tabla">›</button></header>
+<p id="status" role="status"></p><div id="stack"><div id="under" inert aria-hidden="true"></div><div id="board"></div></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<dialog id="dlg"><h2 id="name"></h2><canvas id="cv" width="240" height="320"></canvas>
+<label><input type="checkbox" id="cut"> Erase a plain background</label>
+<p><small>A rough preview that works best against a blank wall. The phone app would use real subject detection.</small></p>
+<div class="row"><button id="save">Save to tabla</button><button id="retake">Retake</button><button id="close">Cancel</button></div></dialog>
+<dialog id="cam" aria-label="Camera"><video id="video" autoplay playsinline muted></video><div id="frame"><div id="art"></div><div id="num"></div><div id="label"></div><p id="msg"></p></div><div id="bar"><button id="home" aria-label="Back to tabla"><div id="mini" inert></div></button><button id="bean" aria-label="Take photo"><svg viewBox="0 0 80 56" aria-hidden="true"><g transform="rotate(-14 40 28)"><ellipse cx="40" cy="28" rx="36" ry="21" fill="#9a2f25" stroke="#3a0f0b" stroke-width="3"/><path d="M7 30c5 14 24 19 41 17 14-2 25-8 27-18-8 9-20 12-34 12S16 37 7 30Z" fill="#6c1a16"/><path d="M17 22c5-9 17-12 28-10-9 2-18 5-24 12-2 2-5 1-4-2Z" fill="#e0776a"/><ellipse cx="51" cy="15" rx="7" ry="3" fill="#fff" transform="rotate(12 51 15)"/><circle cx="62" cy="19" r="2" fill="#fff"/><ellipse cx="34" cy="37" rx="9" ry="2.6" fill="#f3d9a6" stroke="#3a0f0b"/></g></svg></button></div></dialog>
+</main><script>
+const names='El gallo,El diablito,La dama,El catrín,El paraguas,La sirena,La escalera,La botella,El barril,El árbol,El melón,El valiente,El gorrito,La muerte,La pera,La bandera,El bandolón,El violoncello,La garza,El pájaro,La mano,La bota,La luna,El cotorro,El borracho,El músico,El corazón,La sandía,El tambor,El camarón,Las jaras,El poeta,La araña,El soldado,La estrella,El cazo,El mundo,El apache,El nopal,El alacrán,La rosa,La calavera,La campana,El cantarito,El venado,El sol,La corona,La chalupa,El pino,El pescado,La palma,La maceta,El arpa,La rana'.split(','),icons='🐓 😈 👒 🎩 ☂️ 🧜‍♀️ 🪜 🍾 🛢️ 🌳 🍈 🗡️ 🧢 💀 🍐 🚩 🪕 🎻 🦩 🐦 ✋ 👢 🌙 🦜 🍺 🎺 ❤️ 🍉 🥁 🦐 🏹 📜 🕷️ 💂 ⭐ 🍲 🌎 🪶 🌵 🦂 🌹 ☠️ 🔔 🏺 🦌 ☀️ 👑 🛶 🌲 🐟 🌴 🪴 🎼 🐸'.split(' ');
+const $=id=>document.getElementById(id),KEY='loteria-v1',starts=[0,16,32,38];
+let state,current,img,page=0;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state||!state.pics)state={pics:{}};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
+function render(note){
+ const ids=fill($('board'),page);$('under').style.visibility='hidden';
+ const c=ids.filter(n=>state.pics[n]).length;
+ const lines=[0,1,2,3].flatMap(i=>[[0,1,2,3].map(j=>i*4+j),[0,1,2,3].map(j=>j*4+i)]).concat([[0,5,10,15],[3,6,9,12]]);
+ if(note)toast(note);
+}
+let stream=null,turn=0;
+function stopCam(){turn++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null}
+function miniTabla(){const m=$('mini'),b=$('board'),w=b.offsetWidth,h=b.offsetHeight,k=Math.min(46/w,80/h);
+ fill(m,page);m.style.cssText=`width:${w}px;height:${h}px;transform:scale(${k})`;$('home').style.cssText=`width:${w*k}px;height:${h*k}px`}
+function enter(card){
+ const cam=$('cam'),f=$('frame'),art=$('art');cam.getAnimations({subtree:true}).forEach(a=>a.cancel());
+ const pic=card&&card.querySelector('img,i');art.innerHTML=pic?pic.outerHTML:'';
+ if(!card||!cam.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const a=card.getBoundingClientRect(),r=f.getBoundingClientRect(),soft='cubic-bezier(.4,0,.2,1)';
+ const from=(el,k,delay,duration,easing=soft)=>el.animate([k,{}],{duration,delay,easing,fill:'backwards'});
+ cam.animate([{backgroundColor:'transparent'},{}],{duration:700,easing:soft});
+ from(f,{transformOrigin:'0 0',transform:`translate(${a.left-r.left}px,${a.top-r.top}px) scale(${a.width/r.width},${a.height/r.height})`},0,800,'cubic-bezier(.22,1,.36,1)');
+ f.animate([{transformOrigin:'0 0'},{transformOrigin:'0 0'}],{duration:800});
+ from(f,{boxShadow:'0 0 0 100vmax #0000'},550,600);
+ from(art,{opacity:1},750,700);
+ from($('video'),{opacity:0},750,700);
+ from($('bar'),{opacity:0,translate:'0 60px'},650,650);
+}
+async function openCam(n,name,card){
+ current=[n,name];stopCam();const mine=turn;
+ $('num').textContent=n;$('label').textContent=name;$('msg').textContent='Starting camera…';$('cam').showModal();miniTabla();enter(card);
+ try{const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  if(mine!==turn){m.getTracks().forEach(t=>t.stop());return}
+  stream=m;$('video').srcObject=m;$('msg').textContent=''}
+ catch(e){if(mine===turn)$('msg').textContent='Live camera isn’t available here. Tap the bean to use your phone’s camera.'}
+}
+function review(){$('cut').checked=false;$('name').textContent=current[1];draw();$('dlg').showModal()}
+$('bean').onclick=()=>{const v=$('video');
+ if(!stream){$('file').value='';$('file').click();return}
+ if(!v.videoWidth)return;
+ const f=$('frame'),r=f.getBoundingClientRect(),W=v.clientWidth,H=v.clientHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight);
+ const sx=(r.left+f.clientLeft-(W-v.videoWidth*k)/2)/k,sy=(r.top+f.clientTop-(H-v.videoHeight*k)/2)/k,sw=f.clientWidth/k,sh=f.clientHeight/k;
+ const c=document.createElement('canvas');c.width=sw;c.height=sh;c.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+ img=c;$('cam').close();stopCam();review()};
+let leaving=false;
+$('home').onclick=async()=>{
+ const cam=$('cam'),h=$('home'),m=$('mini');if(leaving)return;
+ const done=()=>{cam.close();stopCam();cam.getAnimations({subtree:true}).forEach(a=>a.cancel());h.style.overflow='';leaving=false};
+ if(!cam.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+ leaving=true;cam.getAnimations({subtree:true}).forEach(a=>a.cancel());
+ const r=h.getBoundingClientRect(),b=$('board').getBoundingClientRect(),o={duration:800,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'};
+ h.style.overflow='visible';
+ const fade=(el,k,duration=450,delay=0)=>el.animate([{},k],{duration,delay,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+ fade($('frame'),{opacity:0});fade($('video'),{opacity:0});fade($('bean'),{opacity:0},180);
+ fade(cam,{backgroundColor:'transparent'},700);
+ await m.animate([{},{transform:`translate(${b.left-r.left}px,${b.top-r.top}px) scale(1)`}],o).finished.catch(()=>{});
+ done();
+};
+$('cam').oncancel=stopCam;
+let timer;
+function toast(t){$('status').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3500)}
+function cheer(n){const ids=[...Array(16)].map((_,i)=>starts[page]+i+1),k=ids.indexOf(n);if(k<0)return;
+ const has=i=>state.pics[ids[i]],r=k>>2,c=k%4,l=[[0,1,2,3].map(j=>r*4+j),[0,1,2,3].map(j=>j*4+c),[0,5,10,15],[3,6,9,12]];
+ if(ids.every(i=>state.pics[i]))toast('¡Lotería!');else if(l.some(x=>x.includes(k)&&x.every(has)))toast('¡Línea! Four in a row')}
+function peek(d){const u=$('under');fill(u,(page+d+4)%4);u.style.visibility='visible'}
+function fill(el,pg){
+ el.innerHTML='';const ids=[...Array(16)].map((_,i)=>starts[pg]+i+1);
+ ids.forEach(n=>{const b=document.createElement('button'),name=names[n-1],p=state.pics[n];b.className='slot';b.setAttribute('aria-label',name);
+  b.innerHTML=`<b>${n}</b>${p?`<img src="${p}" alt="">`:`<i>${icons[n-1]}</i>`}<span>${name}</span>`;
+  b.onclick=()=>openCam(n,name,b);el.append(b)});
+ return ids;
+}
+function draw(){
+ const cv=$('cv');cv.width=240;cv.height=Math.round(240*Math.min(2.3,Math.max(1.33,img.height/img.width)));
+ const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ x.clearRect(0,0,W,H);
+ const s=Math.max(W/img.width,H/img.height);
+ x.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/2,img.width*s,img.height*s);
+ if(!$('cut').checked)return;
+ const d=x.getImageData(0,0,W,H),a=d.data,seen=new Uint8Array(W*H),q=[];
+ const ref=[0,W-1,W*(H-1),W*H-1].map(i=>[a[i*4],a[i*4+1],a[i*4+2]]);
+ const push=i=>{if(seen[i])return;seen[i]=1;const k=i*4;if(ref.some(r=>Math.hypot(a[k]-r[0],a[k+1]-r[1],a[k+2]-r[2])<48))q.push(i)};
+ for(let i=0;i<W;i++){push(i);push(W*(H-1)+i)}
+ for(let j=0;j<H;j++){push(j*W);push(j*W+W-1)}
+ while(q.length){const i=q.pop(),c=i%W;a[i*4+3]=0;if(c)push(i-1);if(c<W-1)push(i+1);if(i>=W)push(i-W);if(i<W*(H-1))push(i+W)}
+ x.putImageData(d,0,0);
+}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);
+ i.onload=()=>{img=i;URL.revokeObjectURL(u);$('cam').close();stopCam();if($('dlg').open)$('dlg').close();review()};
+ i.onerror=()=>render('That file couldn’t be opened. Try a JPG or PNG photo.');i.src=u};
+$('cut').onchange=draw;
+$('save').onclick=()=>{const fresh=!state.pics[current[0]];state.pics[current[0]]=$('cv').toDataURL('image/webp',.8);$('dlg').close();render(persist()?'':'Photo added, but this browser couldn’t save it for later.');if(fresh)cheer(current[0])};
+$('retake').onclick=()=>{$('dlg').close();openCam(...current)};
+$('close').onclick=()=>$('dlg').close();
+let armed,sx=null,swiped=false;
+let busy=false,dx=0,t0=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pose=x=>`translateX(${x}px) rotate(${x/40}deg) scale(${1-Math.min(Math.abs(x)/2500,.12)})`;
+async function go(d){
+ const el=$('board');if(busy)return;
+ if(calm||!el.animate){page=(page+d+4)%4;el.style.transform='';render();return}
+ busy=true;peek(d);
+ $('under').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
+ const out=el.animate([{transform:pose(dx)},{transform:pose(-d*innerWidth*1.2)}],{duration:260,easing:'ease-in',fill:'forwards'});
+ await out.finished;page=(page+d+4)%4;dx=0;el.style.transform='';render();out.cancel();
+ busy=false;
+}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+const bd=$('board');
+bd.onpointerdown=e=>{if(busy)return;sx=e.clientX;dx=0;t0=e.timeStamp;swiped=false};
+bd.onpointermove=e=>{if(sx===null)return;dx=e.clientX-sx;if(Math.abs(dx)>8){if(!swiped)bd.setPointerCapture(e.pointerId);swiped=true;peek(dx<0?1:-1);bd.style.transform=pose(dx)}};
+const release=e=>{if(sx===null)return;sx=null;if(!swiped)return;const flick=Math.abs(dx)/(e.timeStamp-t0)>.5&&Math.abs(dx)>30;
+ if(e.type==='pointerup'&&(flick||Math.abs(dx)>bd.offsetWidth*.25))go(dx<0?1:-1);
+ else{if(bd.animate&&!calm)bd.animate([{transform:pose(dx)},{transform:pose(0)}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'});bd.style.transform='';dx=0}
+ setTimeout(()=>swiped=false)};
+bd.onpointerup=bd.onpointercancel=release;
+bd.addEventListener('click',e=>{if(swiped){e.stopPropagation();swiped=false}},true);
+$('new').onclick=e=>{const b=e.target;if(!armed){armed=true;b.textContent='Erase all?';setTimeout(()=>{armed=false;b.textContent='Reset'},3000);return}armed=false;b.textContent='Reset';state={pics:{}};persist();render()};
+render();
+</script></body></html>
